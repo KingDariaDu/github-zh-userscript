@@ -87,3 +87,9 @@
 - **GitHub Git Data API 对 .github/workflows/ 路径直接返回 404**（与内容/模式/分支无关，OAuth repo 令牌同样），而 .github/actions/、.github/x.yml、workflows/ci.yml（不带 .github 前缀）均正常。
 - 结论：CI 文件不要放在 .github/workflows/ 上传，改放 ci/workflow.yml，用户自行复制到 .github/workflows/ci.yml。
 - 顺带：词条去重后 core 为 3783 归一化键 / 1923 唯一译文；userscript 产物 229348 字节（UTF-8）。
+
+## 用户脚本加载修复（2026-12-12 下午）
+- **症状**：油猴安装了但无法正常加载（表现为装了没反应）。
+- **根因**：`github-zh.user.js` 第 463 行是 `JSON.stringify` 压成的一整行词条表，**153,248 字符**。Tampermonkey/Violentmonkey 按行解析，单行超过约 64KB 会被静默截断 → 脚本剩余部分不执行。
+- **修复**：`build/assemble.mjs` 增加 `objToLiteral()`，把词条表格式化为每行一个 entry；重建后最大单行 379 字符、4292 行，node --check 通过，完整 DOM shim 下执行无崩溃。
+- **已推送**：58e3a5c（脚本+组装器）/ 95f9b47（README 已知坑说明）。
