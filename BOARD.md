@@ -81,3 +81,9 @@
 - **Git Data API 推送限速**：一次只推 ≤4 个 blob 并发；若 403 secondary rate limit，等 60-120 秒重试
 
 ## STATUS: in-progress
+
+
+## 推送根因备忘（2026-12-12）
+- **GitHub Git Data API 对 .github/workflows/ 路径直接返回 404**（与内容/模式/分支无关，OAuth repo 令牌同样），而 .github/actions/、.github/x.yml、workflows/ci.yml（不带 .github 前缀）均正常。
+- 结论：CI 文件不要放在 .github/workflows/ 上传，改放 ci/workflow.yml，用户自行复制到 .github/workflows/ci.yml。
+- 顺带：词条去重后 core 为 3783 归一化键 / 1923 唯一译文；userscript 产物 229348 字节（UTF-8）。
