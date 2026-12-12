@@ -1,0 +1,73 @@
+# Ralph Board — GitHub 汉化插件重写
+
+> 本文件是 Ralph 循环的唯一进度记忆。**每轮只读这个文件 + 仓库代码，做完一项任务就更新它。**
+> 工作目录固定：`H:\DSH work\github-zh`
+
+## 目标（不可变）
+
+打造一个比 `k1995/github-i18n-plugin` **更好、更优质**的 GitHub 汉化插件，自行测试通过，提交到 `https://github.com/KingDariaDu/github-zh-userscript`。
+
+## 旧插件实测缺陷（本轮工作要逐条消灭）
+
+| # | 缺陷 | 证据 |
+|---|---|---|
+| 1 | 启动即 `traverseElement(document.body)` 全量遍历；MutationObserver 任何变更再全量遍历 → 卡页面 | userscript.js `watchUpdate()` |
+| 2 | 依赖 jQuery 3.4.1 + timeago.js + `@require` 外链 CDN | userscript.js 头部 |
+| 3 | `el.textContent = el[k].replace(...)` 会破坏 React/虚拟 DOM 重建的节点，光标错位 | issue #89 |
+| 4 | 翻译接口 `gitcn.org/translate` 已失效 | userscript.js `translateDesc` |
+| 5 | 词条硬编码 JSON，1680 条，无来源/无冲突检测/无 CI | locales/zh-CN.json |
+| 6 | 依赖 `@resource` 外链 CDN（jsdelivr），断链即失效 | userscript.js 头部 |
+| 7 | blockClass 黑名单式过滤，漏翻/误翻交替出现（issue #91 大量截图） | issue #91 |
+| 8 | 依赖 `navigator.language` 硬选语言，无法手动切换、无设置 UI | userscript.js `getLocales` |
+| 9 | 无测试、无 CI、无构建，纯手改发布 | 仓库无 test 目录 |
+| 10 | CSS 选择器靠 `aria-label` 精确字符串匹配，GitHub 改文案就失效 | zh-CN.json css |
+
+## 新插件设计原则（每条都是验收标准）
+
+1. **零依赖**：不用 jQuery / timeago / 任何 `@require` 外链。纯原生 JS。
+2. **零网络依赖运行时**：词条内置于用户脚本（`@grant` 无 `GM_getResourceText` 也能工作）。CDN 只是可选的"在线更新词条"功能。
+3. **增量遍历**：用 MutationObserver 的 `addedNodes` 列表做增量，加节流；绝不 `traverseElement(document.body)`。
+4. **React/虚拟 DOM 安全**：
+   - `input`/`textarea`/`contenteditable` 元素：仅在 **非 focus 且非 dirty** 时翻译 placeholder；绝不改 `value`。
+   - 文本节点替换后保留原有 textNode 结构，不重建 parent。
+   - 带 `data-reactroot`、`js-notice` 等 React 管的容器走白名单跳过。
+5. **白名单 > 黑名单**：默认不翻代码区（`<pre>`/`<code>`/`blob-code`/`file-tree`/README/wiki/star-history 等），用属性/类白名单显式放行。
+6. **时间翻译**：用原生 `Intl.RelativeTimeFormat('zh-CN')`，不引第三方。
+7. **设置 UI**：悬浮球 + 弹窗，可切换 `zh-CN / en 关闭`，可开关"自动翻译仓库描述"。存 localStorage。
+8. **术语表可测试**：词条分 `core/` + `advanced/`，带 YAML front-matter 风格的 `_meta.json`（来源、GitHub 官方术语对照）。CI 校验。
+9. **CI**：GitHub Actions 跑 `node --test` + JSON schema 校验 + 词条冲突检测。
+10. **交付**：单一 `github-zh.user.js`（油猴/Greasemonkey 可装），加 `README.md` 中文说明、截图。
+
+## 当前进度
+
+- round: 0
+- git 状态: 未初始化
+
+## 任务清单（严格按序；每轮做完 1 项，更新 round）
+
+| # | 任务 | 状态 | 备注 |
+|---|---|---|---|
+| T0 | 初始化仓库骨架 + git init + 首次 commit | ⬜ | 建目录、.gitignore、git init |
+| T1 | 写入 `meta/` 术语元数据 + CI 校验脚本 | ⬜ | 含 schema 校验、冲突检测 |
+| T2 | 移植并扩写词条（core/zh-CN.json ≥ 2000 条） | ⬜ | 从旧插件 1680 条迁移 + 补全 issue #91 提到的缺失词条 |
+| T3 | 核心翻译引擎 `src/engine.mjs`（增量遍历、属性+文本节点双通道） | ⬜ | 见设计原则 3-4 |
+| T4 | 时间翻译 `src/time.mjs`（Intl.RelativeTimeFormat） | ⬜ | 不依赖 timeago |
+| T5 | 设置 UI `src/settings.mjs`（悬浮球+弹窗+localStorage） | ⬜ | 见设计原则 7 |
+| T6 | 组装用户脚本 `build/assemble.mjs` → 产出 `github-zh.user.js` | ⬜ | 打包 meta+engine+time+settings 成单文件 |
+| T7 | 单元测试 `test/`（node:test）覆盖引擎+时间+词条 schema | ⬜ | 用 jsdom 或纯 Node 环境 |
+| T8 | CI workflow `.github/workflows/ci.yml` | ⬜ | 跑 node --test |
+| T9 | README（中文，含安装、截图、对比旧插件的改进点） | ⬜ | 引用设计原则 1-10 |
+| T10 | 真实 GitHub 页面回归测试脚本 `tools/regression.mjs` | ⬜ | 抓取 github.com 首页/仓库/PR 页面 HTML，跑引擎，断言 |
+| T11 | 推送至 GitHub（main 分支） | ⬜ | 用 `tools/gh-push.mjs` |
+
+## 每轮操作规范（Ralph worker 必读）
+
+1. `cd "H:\DSH work\github-zh"`
+2. 读本文件，找第一个 ⬜ 任务
+3. 做该项任务（可拆成多次 run_code，不要贪多）
+4. 若任务涉及 git：用 `node tools/gh-push.mjs <message>`，它会自动 add/commit/push
+5. 更新本文件：round+1、任务状态 ⬜→✅、git 状态更新
+6. 若卡住：写 `STATUS: blocked - <原因>` 到本文件头部
+7. 全部 ✅ 且已 push → 写 `STATUS: complete`
+
+## STATUS: in-progress
