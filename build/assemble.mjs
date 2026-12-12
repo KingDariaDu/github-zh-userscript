@@ -1,0 +1,115 @@
+// build/assemble.mjs
+// 组装单文件油猴用户脚本 github-zh.user.js。
+// 策略：所有 src/*.mjs 拼进同一个 IIFE 作用域，删掉 import/export 关键字，
+// 词条 JSON 内联 —— 输出零依赖、零外链 CDN 的单文件。
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const VERSION = "1.0.0";
+
+function read(p) { return readFileSync(path.join(ROOT, p), "utf8"); }
+
+const core = JSON.parse(read("terms/core/zh-CN.json"));
+const adv = JSON.parse(read("terms/advanced/zh-CN.json"));
+const dict = { ...core.terms, ...adv.terms };
+const aria = { ...(core.aria || {}), ...(adv.aria || {}) };
+
+function stripEsm(src, file) {
+  return src
+    .split("\n")
+    .map(line => {
+      const t = line.trim();
+      if (t.startsWith("import ")) return "";
+      if (/^export\s*\{[^}]*\}\s*;?/.test(t)) return "";
+      if (/^export\s+default/.test(t)) return line.replace(/^\s*export\s+default\s+/, "");
+      if (/^export\s+(function|const|let|class|var)\b/.test(t)) return line.replace(/^\s*export\s+/, "  ");
+      return line;
+    })
+    .join("\n");
+}
+
+const MODULES = ["src/util.mjs", "src/engine.mjs", "src/time.mjs", "src/settings.mjs"];
+const bodies = MODULES.map(m => "// ---- " + m + " ----\n" + stripEsm(read(m), m));
+
+const header = "// ==UserScript==\n" +
+  "// @name         GitHub 汉化（更优版）\n" +
+  "// @name:zh-CN   GitHub 汉化（更优版）\n" +
+  "// @namespace    https://github.com/KingDariaDu/github-zh-userscript\n" +
+  "// @version      " + VERSION + "\n" +
+  "// @description  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）\n" +
+  "// @description:zh-CN  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）\n" +
+  "// @author       KingDariaDu\n" +
+  "// @match        https://github.com/*\n" +
+  "// @match        https://gist.github.com/*\n" +
+  "// @run-at       document-end\n" +
+  "// @grant        none\n" +
+  "// @noframes\n" +
+  "// @license      MIT\n" +
+  "// ==/UserScript==\n" +
+  "\n// 零依赖 / 零外链 CDN：词条内联，运行时零网络请求（旧插件靠 @resource 外链 jsdelivr，断链即失效）。\n";
+
+const mainLogic = [
+  "",
+  "// ---- 运行时 ----",
+  "const __settings = loadSettings();",
+  "if (__settings.enabled) {",
+  "  const __dict = buildDict(__DICT__);",
+  "  const __engine = createEngine({ dict: __dict, aria: __ARIA__, debug: __settings.debug });",
+  "",
+  "  function __applyInitial() {",
+  "    if (document.body) __engine.process([document.body]);",
+  "    if (__settings.translateTime) translateAllRelativeTimes(document);",
+  "  }",
+  "",
+  "  function __observe() {",
+  "    if (!window.MutationObserver) return;",
+  "    let __timer = null;",
+  "    const obs = new MutationObserver(function (mutations) {",
+  "      if (__timer) return;",
+  "      __timer = setTimeout(function () {",
+  "        __timer = null;",
+  "        const nodes = [];",
+  "        for (const m of mutations) {",
+  "          if (m.type === 'childList' && m.addedNodes) {",
+  "            for (const n of m.addedNodes) nodes.push(n);",
+  "          }",
+  "        }",
+  "        if (nodes.length) __engine.process(nodes);",
+  "        if (__settings.translateTime) translateAllRelativeTimes(document);",
+  "      }, 100);",
+  "    });",
+  "    obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });",
+  "  }",
+  "",
+  "  injectSettingsUI({",
+  "    settings: __settings,",
+  "    onChange: function (s) { Object.assign(__settings, s); },",
+  "  });",
+  "",
+  "  __applyInitial();",
+  "  __observe();",
+  "}",
+];
+
+const out = [
+  header,
+  "",
+  "(function () {",
+  "'use strict';",
+  ...bodies,
+  "",
+  "const __DICT__ = " + JSON.stringify(dict) + ";",
+  "const __ARIA__ = " + JSON.stringify(aria) + ";",
+  mainLogic.join("\n"),
+  "})();",
+].join("\n");
+
+const outPath = path.join(ROOT, "github-zh.user.js");
+writeFileSync(outPath, out, "utf8");
+console.log("assembled ->", outPath);
+console.log("bytes:", out.length, "| dict terms:", Object.keys(dict).length, "| aria rules:", Object.keys(aria).length);
+const leftover = out.split("\n").filter(l => /^(import |export )/.test(l.trim()));
+console.log("leftover ESM lines:", leftover.length, leftover.slice(0, 3));
