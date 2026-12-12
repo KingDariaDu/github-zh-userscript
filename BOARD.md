@@ -116,3 +116,25 @@
 ### 仓库状态
 - 24 个文件，HEAD dfd4538
 - 自测全绿：validate-terms / 21 个 node:test / assemble / node --check / regression 9 项
+
+---
+
+## 🎯 终极根因：Edge「允许用户脚本」开关（2026-12-12 19:00）
+
+**症状**：油猴装了脚本（管理面板显示已启用）但 github.com 页面上**完全不注入**。
+
+**根因**：Microsoft Edge 158+ 的扩展详情页有一个**「允许用户脚本」安全开关，默认关闭**。
+- 关闭时浏览器不暴露 `chrome.userScripts` API（实测 SW 里 `typeof chrome.userScripts === 'undefined'`）。
+- Tampermonkey 5.5.1（MV3）靠 `chrome.userScripts.register()` 注入脚本，API 缺失 → **无法注入任何脚本**，与脚本内容无关。
+- 油猴弹窗顶部会出现蓝色横幅「请启用"允许用户脚本"扩展设置」——这是判断信号。
+
+**验证（决定性，真实浏览器）**：
+1. 在 `edge://extensions/?id=<TM id>` 找到「允许用户脚本」STANDARD-ROW，点击其 FLUENT-SWITCH（before:false → after:true）。
+2. 立即确认 TM Service Worker 里 `chrome.userScripts` 从 undefined 变为可用对象（keys: configureWorld/execute/getScripts/register/unregister/update/...）。
+3. 刷新 github 页面：`#github-zh-test-fab=true`、`#github-zh-test-banner=true`、`#github-zh-fab=true`，中文 1009 字符，导航「开发者/价格/登录/注册」、仓库 Tab「代码/问题/统计」全部翻译。
+
+**结论**：脚本本身完全正常（之前真实浏览器 eval 已翻译成功）；用户「装了没反应」的唯一原因就是**这个开关没开**。
+
+**给用户的指引（已写入 README）**：打开油猴图标弹窗顶部蓝色横幅，或 `edge://extensions/?id=<TM id>`，打开「允许用户脚本」→ 刷新 github 页 → 立即生效。
+
+**附带**：之前修的「单行超长 153KB」「@version 未升版」也是真实的加载问题，但即使修好了，只要开关没开，脚本照样不注入。两个问题叠加，现在都已解决。
