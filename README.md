@@ -13,7 +13,7 @@
 | 代码区保护 | 黑名单式过滤 | **白名单优先**：默认跳过 pre/code/文件树/README/markdown-body 等用户内容 |
 | 相对时间 | timeago.js（外链） | **原生 Intl.RelativeTimeFormat**，零依赖 |
 | 设置 | 无 | **悬浮球 + 弹窗**，可开关、可调语言（localStorage 持久化） |
-| 翻译质量 | 1680 条硬编码 | **2195 条**（迁移旧插件 1680 + 对照 GitHub 官方界面补全 515） |
+| 翻译质量 | 1680 条硬编码 | **3783 个键 / 1923 条**（迁移旧插件 1680 + 对照 GitHub 官方界面补全 515） |
 
 ## 🚀 安装
 
@@ -49,6 +49,9 @@
 
 ## 🧪 开发
 
+> CI 工作流放在 `ci/workflow.yml`，复制到 `.github/workflows/ci.yml` 即可启用（GitHub 的 Git Data API 拒绝直接上传到 `.github/workflows/`）。
+
+
 ```bash
 # 组装用户脚本
 node build/assemble.mjs
@@ -71,11 +74,12 @@ github-zh/
 │   ├── settings.mjs       # 设置 UI
 │   └── util.mjs           # key 归一化
 ├── terms/                 # 词条（JSON）
-│   ├── core/zh-CN.json    # 2195 条核心词条
+│   ├── core/zh-CN.json    # 核心词条（3783 个归一化键，1923 条唯一译文）
 │   └── advanced/zh-CN.json
 ├── build/assemble.mjs     # 打包器
 ├── test/                  # node:test 单元测试
 ├── meta/                  # 词条 schema + 校验
+├── ci/workflow.yml        # CI 工作流（复制到 .github/workflows/ci.yml 生效）
 └── tools/                 # 校验 + 推送脚本
 ```
 

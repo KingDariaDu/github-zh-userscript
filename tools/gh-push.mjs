@@ -28,8 +28,13 @@ export async function api(token, p, opts = {}) {
 
 function* walk(dir, prefix) {
   const SKIP = new Set([".git", ".tmp", "node_modules", "coverage", ".cache"]);
+// GitHub's Git Data API rejects uploads directly under .github/workflows (404),
+// so the CI workflow ships in ci/workflow.yml and users copy it themselves.
+const SKIP_PATHS = new Set([".github/workflows"]);
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue;
+    const _rel = prefix ? prefix + "/" + e.name : e.name;
+    if (SKIP_PATHS.has(_rel)) continue;
     const rel = prefix ? prefix + "/" + e.name : e.name;
     if (e.isDirectory()) yield* walk(path.join(dir, e.name), rel);
     else if (e.isFile() || e.isSymbolicLink()) yield rel;

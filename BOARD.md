@@ -55,7 +55,7 @@
 | T5 | 设置 UI `src/settings.mjs`（悬浮球+弹窗+localStorage） | ✅ | 已实现 |
 | T6 | 组装用户脚本 `build/assemble.mjs` → 产出 `github-zh.user.js` | ✅ | 已产出 169KB 单文件，语法通过 |
 | T7 | 单元测试 `test/`（node:test）覆盖引擎+时间+词条 schema | ✅ | 21 个测试全通过（无 jsdom，自写 shim） |
-| T8 | CI workflow `.github/workflows/ci.yml` | ✅ | 已写入 |
+| T8 | CI workflow（`ci/workflow.yml`，复制到 `.github/workflows/ci.yml` 生效） | ✅ | 已写入；GitHub Git-Data API 拒绝 `.github/workflows` 路径，故放在 `ci/` |
 | T9 | README（中文，含安装、截图、对比旧插件的改进点） | ✅ | 已写入 |
 | T10 | 真实 GitHub 页面回归测试脚本 `tools/regression.mjs` | ✅ | 模拟 GitHub DOM 回归，9 项断言全过 |
 | T11 | 推送至 GitHub（main 分支） | ⬜ | 用 `tools/gh-push.mjs` |
