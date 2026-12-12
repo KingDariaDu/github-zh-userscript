@@ -10,5 +10,8 @@
     "Merge pull request": "合并拉取请求",
     "Open with GitHub Desktop": "用 GitHub Desktop 打开",
     "Release notes": "发布说明"
+  },
+  "aria": {
+    "a[aria-label='Pull requests you created']": "拉取请求"
   }
 }

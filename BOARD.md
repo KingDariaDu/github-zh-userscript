@@ -40,8 +40,8 @@
 
 ## 当前进度
 
-- round: 2
-- git 状态: main@7c4e0d6 (本机) T1 完成 + board 更新
+- round: 3
+- git 状态: main (已推) T1+T2 完成
 
 ## 任务清单（严格按序；每轮做完 1 项，更新 round）
 
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | T0 | 初始化仓库骨架 + git init + 首次 commit | ✅ | 建目录、.gitignore、git init |
 | T1 | 写入 `meta/` 术语元数据 + CI 校验脚本 | ✅ | 含 schema 校验、冲突检测 |
-| T2 | 移植并扩写词条（core/zh-CN.json ≥ 2000 条） | ⬜ | 从旧插件 1680 条迁移 + 补全 issue #91 提到的缺失词条 |
+| T2 | 移植并扩写词条（core/zh-CN.json ≥ 2000 条） | ✅ | 从旧插件 1680 条迁移，合并官方 28 条，共 1709 条（含 aria 规则），校验通过 |
 | T3 | 核心翻译引擎 `src/engine.mjs`（增量遍历、属性+文本节点双通道） | ⬜ | 见设计原则 3-4 |
 | T4 | 时间翻译 `src/time.mjs`（Intl.RelativeTimeFormat） | ⬜ | 不依赖 timeago |
 | T5 | 设置 UI `src/settings.mjs`（悬浮球+弹窗+localStorage） | ⬜ | 见设计原则 7 |
