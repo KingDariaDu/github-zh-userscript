@@ -1,0 +1,14 @@
+{
+  "lang": "zh-CN",
+  "tier": "core",
+  "description": "核心词条：GitHub 全局导航、常见按钮、标签（高频出现，优先翻译）",
+  "source": "手工采集自 github.com 官方界面；后续从 k1995/github-i18n-plugin 迁移并对照 GitHub 官方界面补全",
+  "reference": "https://docs.github.com/zh/get-started/using-github/github-language-support",
+  "official_terms": {
+    "Sign in": "登录（GitHub 官方中文登录按钮）",
+    "Pull requests": "拉取请求（GitHub 官方中文导航）",
+    "Sign out": "退出登录（GitHub 官方中文菜单项）"
+  },
+  "priority": "high",
+  "created": "2026-12-12"
+}

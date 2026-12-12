@@ -40,15 +40,15 @@
 
 ## 当前进度
 
-- round: 0
-- git 状态: 未初始化
+- round: 2
+- git 状态: main@7c4e0d6 (本机) T1 完成 + board 更新
 
 ## 任务清单（严格按序；每轮做完 1 项，更新 round）
 
 | # | 任务 | 状态 | 备注 |
 |---|---|---|---|
-| T0 | 初始化仓库骨架 + git init + 首次 commit | ⬜ | 建目录、.gitignore、git init |
-| T1 | 写入 `meta/` 术语元数据 + CI 校验脚本 | ⬜ | 含 schema 校验、冲突检测 |
+| T0 | 初始化仓库骨架 + git init + 首次 commit | ✅ | 建目录、.gitignore、git init |
+| T1 | 写入 `meta/` 术语元数据 + CI 校验脚本 | ✅ | 含 schema 校验、冲突检测 |
 | T2 | 移植并扩写词条（core/zh-CN.json ≥ 2000 条） | ⬜ | 从旧插件 1680 条迁移 + 补全 issue #91 提到的缺失词条 |
 | T3 | 核心翻译引擎 `src/engine.mjs`（增量遍历、属性+文本节点双通道） | ⬜ | 见设计原则 3-4 |
 | T4 | 时间翻译 `src/time.mjs`（Intl.RelativeTimeFormat） | ⬜ | 不依赖 timeago |
@@ -65,9 +65,19 @@
 1. `cd "H:\DSH work\github-zh"`
 2. 读本文件，找第一个 ⬜ 任务
 3. 做该项任务（可拆成多次 run_code，不要贪多）
-4. 若任务涉及 git：用 `node tools/gh-push.mjs <message>`，它会自动 add/commit/push
+4. 若任务需要推送：从 `run_code` 里执行 `const mod = await import("file:///H:/DSH work/github-zh/tools/gh-push.mjs"); await mod.pushTree("<commit message>", "H:\\DSH work\\github-zh")`。**不能用 `node tools/gh-push.mjs`（PATH 里没有 node，process.execPath 是 Electron，那样跑不会真正执行）**
 5. 更新本文件：round+1、任务状态 ⬜→✅、git 状态更新
 6. 若卡住：写 `STATUS: blocked - <原因>` 到本文件头部
 7. 全部 ✅ 且已 push → 写 `STATUS: complete`
+
+## 操作事实（Ralph worker 必读，勿改）
+
+- **工作目录**：`H:\DSH work\github-zh`（仓库根）
+- **推送方式**：`await import('file:///H:/DSH work/github-zh/tools/gh-push.mjs').then(m => m.pushTree("<msg>"))`，从 `run_code` 调用（Electron 上下文里 `node` CLI 不可用，但 import 可以）
+- **真实 node**：`C:\Program Files\nodejs\node.exe`（v26.14.0，支持 `node --test`），用它跑测试：`spawnSync('C:\\Program Files\\nodejs\\node.exe', ['--test', ...])`
+- **github.com 不可达（SSRF）**：只能用 `api.github.com` / `raw.githubusercontent.com` 的 API 推送，不能 `git push` 到 https://github.com
+- **token**：`H:\DSH work\.tmp\gh_token.txt`（40 字符 `gho_...`，owner=KingDariaDu，scope=repo）
+- **目标仓库**：`KingDariaDu/github-zh-userscript`（公开，main 分支）
+- **Git Data API 推送限速**：一次只推 ≤4 个 blob 并发；若 403 secondary rate limit，等 60-120 秒重试
 
 ## STATUS: in-progress

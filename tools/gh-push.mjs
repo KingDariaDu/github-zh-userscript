@@ -27,7 +27,7 @@ export async function api(token, p, opts = {}) {
 }
 
 function* walk(dir, prefix) {
-  const SKIP = new Set([".git", ".tmp", "node_modules", "coverage"]);
+  const SKIP = new Set([".git", ".tmp", "node_modules", "coverage", ".cache"]);
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue;
     const rel = prefix ? prefix + "/" + e.name : e.name;

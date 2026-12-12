@@ -1,0 +1,30 @@
+{
+  "$schema": "../meta/schema.json",
+  "lang": "zh-CN",
+  "tier": "core",
+  "version": "1.0.0",
+  "terms": {
+    "Sign in": "登录",
+    "Sign up": "注册",
+    "Sign out": "退出登录",
+    "Home": "主页",
+    "Issues": "问题",
+    "Pull requests": "拉取请求",
+    "Discussions": "讨论",
+    "Projects": "项目",
+    "Actions": "操作",
+    "Settings": "设置",
+    "Code": "代码",
+    "Wiki": "百科",
+    "Watch": "关注",
+    "Unwatch": "取消关注",
+    "Fork": "复刻",
+    "Star": "收藏",
+    "Unstar": "取消收藏",
+    "Release": "发布",
+    "Releases": "发布",
+    "Commits": "提交",
+    "Branches": "分支",
+    "Tags": "标签"
+  }
+}

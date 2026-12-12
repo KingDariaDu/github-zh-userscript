@@ -1,0 +1,14 @@
+{
+  "$schema": "../meta/schema.json",
+  "lang": "zh-CN",
+  "tier": "advanced",
+  "version": "1.0.0",
+  "terms": {
+    "This repository": "此仓库",
+    "Contribute": "贡献",
+    "Compare": "对比",
+    "Merge pull request": "合并拉取请求",
+    "Open with GitHub Desktop": "用 GitHub Desktop 打开",
+    "Release notes": "发布说明"
+  }
+}

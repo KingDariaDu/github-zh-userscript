@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "meta/schema.json",
+  "title": "github-zh term file",
+  "description": "A terminology file mapping GitHub English UI strings to Chinese. Validated by meta/validate.mjs (hand-rolled, zero-dependency).",
+  "type": "object",
+  "required": [
+    "lang",
+    "tier",
+    "terms"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "zh-CN",
+        "zh-TW",
+        "en"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "core",
+        "advanced"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "terms": {
+      "type": "object",
+      "description": "Exact GitHub English UI string -> Chinese translation",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": true
+}

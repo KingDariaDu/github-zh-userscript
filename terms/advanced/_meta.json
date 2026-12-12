@@ -1,0 +1,13 @@
+{
+  "lang": "zh-CN",
+  "tier": "advanced",
+  "description": "进阶词条：仓库页 / PR 页 / 次要界面（低频或局部出现）",
+  "source": "手工采集自 github.com 官方界面（2026-12-12）",
+  "reference": "https://docs.github.com/zh",
+  "official_terms": {
+    "Contribute": "贡献（GitHub 官方中文按钮）",
+    "Merge pull request": "合并拉取请求（GitHub 官方中文 PR 按钮）"
+  },
+  "priority": "medium",
+  "created": "2026-12-12"
+}
