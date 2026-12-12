@@ -2,7 +2,9 @@
 // @name         GitHub 汉化（更优版）
 // @name:zh-CN   GitHub 汉化（更优版）
 // @namespace    https://github.com/KingDariaDu/github-zh-userscript
-// @version      1.0.0
+// @updateURL    https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js
+// @downloadURL  https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js
+// @version      1.1.0
 // @description  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）
 // @description:zh-CN  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）
 // @author       KingDariaDu

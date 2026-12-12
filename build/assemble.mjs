@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 function read(p) { return readFileSync(path.join(ROOT, p), "utf8"); }
 
@@ -48,6 +48,8 @@ const header = "// ==UserScript==\n" +
   "// @name         GitHub 汉化（更优版）\n" +
   "// @name:zh-CN   GitHub 汉化（更优版）\n" +
   "// @namespace    https://github.com/KingDariaDu/github-zh-userscript\n" +
+  "// @updateURL    https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js\n" +
+  "// @downloadURL  https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js\n" +
   "// @version      " + VERSION + "\n" +
   "// @description  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）\n" +
   "// @description:zh-CN  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）\n" +
