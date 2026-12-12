@@ -34,6 +34,16 @@ function stripEsm(src, file) {
 const MODULES = ["src/util.mjs", "src/engine.mjs", "src/time.mjs", "src/settings.mjs"];
 const bodies = MODULES.map(m => "// ---- " + m + " ----\n" + stripEsm(read(m), m));
 
+
+// 把对象格式化为"每行一个 key"的 JS 对象字面量，避免单行超长被油猴引擎截断。
+function objToLiteral(obj) {
+  const keys = Object.keys(obj);
+  if (keys.length === 0) return "{}";
+  const parts = keys.map(k => JSON.stringify(k) + ":" + JSON.stringify(obj[k]));
+  // 每行一个 entry，缩进 2 空格
+  return "{\n" + parts.map(p => "  " + p + ",").join("\n") + "\n}";
+}
+
 const header = "// ==UserScript==\n" +
   "// @name         GitHub 汉化（更优版）\n" +
   "// @name:zh-CN   GitHub 汉化（更优版）\n" +
@@ -101,8 +111,8 @@ const out = [
   "'use strict';",
   ...bodies,
   "",
-  "const __DICT__ = " + JSON.stringify(dict) + ";",
-  "const __ARIA__ = " + JSON.stringify(aria) + ";",
+  "const __DICT__ = " + objToLiteral(dict) + ";",
+  "const __ARIA__ = " + objToLiteral(aria) + ";",
   mainLogic.join("\n"),
   "})();",
 ].join("\n");
