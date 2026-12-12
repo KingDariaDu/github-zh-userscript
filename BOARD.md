@@ -93,3 +93,26 @@
 - **根因**：`github-zh.user.js` 第 463 行是 `JSON.stringify` 压成的一整行词条表，**153,248 字符**。Tampermonkey/Violentmonkey 按行解析，单行超过约 64KB 会被静默截断 → 脚本剩余部分不执行。
 - **修复**：`build/assemble.mjs` 增加 `objToLiteral()`，把词条表格式化为每行一个 entry；重建后最大单行 379 字符、4292 行，node --check 通过，完整 DOM shim 下执行无崩溃。
 - **已推送**：58e3a5c（脚本+组装器）/ 95f9b47（README 已知坑说明）。
+
+---
+
+## 最终验证（真实浏览器，2026-12-12 18:33）
+
+### 脚本本体：完全正常
+在真实浏览器（Edge 158.0.4370.61）里直接执行 `github-zh.user.js`：
+
+- 悬浮球 `#github-zh-fab` 出现
+- 设置面板 `#github-zh-panel` 出现
+- 导航栏翻译：Products→开发者 / Pricing→价格 / Sign in→登录 / Sign up→注册
+- 仓库 Tab 翻译：Code→代码 / Issues→问题 / Pull requests→拉取请求 / Insights→统计 / Fork→复刻 / Star→收藏 / Branches→分支 / Tags→标签 / Commits→历史
+- 首页：邮箱占位符→输入您的邮箱地址，Sign up for GitHub→注册 GitHub
+
+### 用户脚本加载链路：已修复
+- v1.1.0 + `@updateURL` / `@downloadURL` 指向 raw.githubusercontent.com
+- raw CDN 现返回 v1.1.0 / 181089 字节 / 4294 行 / 最大行 379（旧版 153KB 单行问题已消除）
+- node --check 通过；剥离元数据后 new Function(body) 通过
+- 元数据块 15 行全部合法
+
+### 仓库状态
+- 24 个文件，HEAD dfd4538
+- 自测全绿：validate-terms / 21 个 node:test / assemble / node --check / regression 9 项
