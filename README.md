@@ -85,3 +85,6 @@ github-zh/
 ## 📄 License
 
 MIT
+### 已知坑：单行超长会导致油猴无法加载
+
+用户脚本的词条表如果压成一行（153KB+ 单行），Tampermonkey/Violentmonkey 会静默截断，表现为装了但没反应。`build/assemble.mjs` 已用 `objToLiteral()` 让每个词条独占一行，请保持这一行为。
