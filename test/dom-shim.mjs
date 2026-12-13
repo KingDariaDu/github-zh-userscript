@@ -7,6 +7,7 @@ export class TextNode {
   constructor(text = "") { this.nodeType = 3; this.nodeValue = text; this.parentNode = null; this._id = ++_id; }
   get textContent() { return this.nodeValue; }
   set textContent(v) { this.nodeValue = String(v); }
+  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
 }
 
 export class Element {
@@ -44,6 +45,8 @@ export class Element {
     this.childNodes = [];
     if (v !== "" && v != null) this.childNodes.push(new TextNode(String(v)));
   }
+  get firstChild() { return this.childNodes.length ? this.childNodes[0] : null; }
+  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
   setAttribute(name, val) { this.attributes[name] = String(val); if (name === "id") this.id = String(val); if (name === "class") this._classes = new Set(String(val).split(/\s+/).filter(Boolean)); if (name === "placeholder") this.placeholder = String(val); if (name === "value") this.value = String(val); if (name === "type") this.type = String(val); }
   getAttribute(name) { return name in this.attributes ? this.attributes[name] : null; }
   hasAttribute(name) { return name in this.attributes; }

@@ -80,6 +80,11 @@ export class GithubZhEngine {
       this.stats.visited++;
 
       if (node.nodeType === 3) {                    // TEXT
+        // 直接以 Text 节点进入时也要检查祖先是否在跳过区（如 markdown-body 内的 characterData 变更）
+        if (node.parentElement && this._shouldSkipAncestors(node.parentElement)) {
+          this.stats.skipped++;
+          continue;
+        }
         this._translateTextNode(node);
         continue;
       }
@@ -88,17 +93,29 @@ export class GithubZhEngine {
       // 代码区 / 白名单跳过
       if (this._shouldSkip(node)) { this.stats.skipped++; continue; }
 
-      // 属性通道
-      this._translateNodeAttributes(node);
 
-      // 已处理过的节点不重复处理（防 MutationObserver 自触发）
-      if (this._touched.has(node)) continue;
-      this._touched.add(node);
+      // 属性通道可能已被处理过（防 MutationObserver 自触发），但**绝不能因此跳过子树**：
+      // React/Turbo 会在已访问过的元素内部插入新的子节点/文本节点（react-partial 水合），
+      // 若 continue 就永远遍历不到这些新内容。因此 _touched 只保护属性通道，不拦截遍历。
+      if (!this._touched.has(node)) {
+        this._touched.add(node);
+        this._translateNodeAttributes(node);
+      }
 
-      // 子节点入栈
+      // 子节点入栈（始终遍历，保证新插入的子节点被处理）
       const children = node.childNodes;
       for (let i = 0; i < children.length; i++) stack.push(children[i]);
     }
+  }
+
+  /** 祖先链上是否有跳过区（用于直接以 Text 节点进入的情况） */
+  _shouldSkipAncestors(el) {
+    let a = el;
+    while (a && a.nodeType === 1) {
+      if (this._shouldSkip(a)) return true;
+      a = a.parentElement;
+    }
+    return false;
   }
 
   /** 是否整棵跳过 */

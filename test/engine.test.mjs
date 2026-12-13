@@ -121,3 +121,50 @@ test("process: 已处理节点不重复翻译", () => {
   e.process([body]); // 第二次不应再改
   assert.equal(div.textContent, "登录");
 });
+
+test("process: characterData 变更后重新处理（React 原地改文本）", () => {
+  const e = new GithubZhEngine({ dict });
+  const body = new Element("body");
+  const div = new Element("div");
+  body.appendChild(div);
+  div.appendChild(new TextNode("Sign in"));
+  e.process([body]);
+  assert.equal(div.textContent, "登录");
+  // React 把文本节点内容改回英文（模拟 characterData 变更）
+  div.firstChild.nodeValue = "Sign in";
+  // 再以该 Text 节点进 process
+  e.process([div.firstChild]);
+  assert.equal(div.textContent, "登录");
+});
+
+test("process: 已访问元素内部新增子节点仍会被处理（_touched 不拦截子树）", () => {
+  const e = new GithubZhEngine({ dict });
+  const body = new Element("body");
+  const div = new Element("div");
+  body.appendChild(div);
+  div.appendChild(new TextNode("Sign in"));
+  e.process([body]); // 首次：div 被 _touched
+  // React 在已访问的 div 内部新增子节点
+  const newText = new TextNode("Search");
+  div.appendChild(newText);
+  e.process([div]); // 再次处理 div
+  assert.equal(div.textContent, "登录搜索"); // 两个都翻
+});
+
+test("process: 跳过区内 characterData 变更不被翻译", () => {
+  const e = new GithubZhEngine({ dict });
+  const body = new Element("body");
+  const md = new Element("div");
+  md.setAttribute("class", "markdown-body");
+  body.appendChild(md);
+  const span = new Element("span");
+  md.appendChild(span);
+  const txt = new TextNode("Sign in");
+  span.appendChild(txt);
+  e.process([body]);
+  assert.equal(span.textContent, "Sign in");
+  // characterData 直接改文本节点
+  txt.nodeValue = "Sign in";
+  e.process([txt]);
+  assert.equal(span.textContent, "Sign in"); // 跳过区内不翻
+});
