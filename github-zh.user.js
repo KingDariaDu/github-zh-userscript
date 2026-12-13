@@ -4,7 +4,7 @@
 // @namespace    https://github.com/KingDariaDu/github-zh-userscript
 // @updateURL    https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js
 // @downloadURL  https://raw.githubusercontent.com/KingDariaDu/github-zh-userscript/main/github-zh.user.js
-// @version      1.1.1
+// @version      1.1.2
 // @description  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）
 // @description:zh-CN  GitHub 界面汉化：增量翻译、零依赖、React 安全、可设置（悬浮球）
 // @author       KingDariaDu
@@ -4263,6 +4263,39 @@ const __DICT__ = {
   "You have no audit logs":"您没有审计日志",
   "you have no access":"您没有访问权限",
   "You have no access":"您没有访问权限",
+  "Navigation Menu":"导航菜单",
+  "Repository hosting, code review, and collaboration":"仓库托管、代码审查与协作",
+  "AI coding agent for tasks, projects, and automated work":"用于任务、项目和自动化工作的 AI 编码代理",
+  "CI/CD and automation":"CI/CD 与自动化",
+  "Quality analysis, fixes, and enforcement":"质量分析、修复与执行",
+  "Cloud development environments":"云开发环境",
+  "Vulnerability detection and remediation":"漏洞检测与修复",
+  "Secret scanning and leak prevention":"密钥扫描与泄露防护",
+  "Build with Copilot":"用 Copilot 构建",
+  "Customize Copilot":"自定义 Copilot",
+  "Your source for the latest features, improvements, and fixes across GitHub products, all in one place.":"获取 GitHub 各产品最新功能、改进和修复的源，尽在一处。",
+  "Small and medium teams":"中小团队",
+  "Enterprise-grade code security":"企业级代码安全",
+  "Enterprise-grade AI features":"企业级 AI 功能",
+  "Enterprise-grade 24/7 support":"企业级 24/7 支持",
+  "The event for developers, by developers — talks, workshops, and what’s next for GitHub.":"开发者盛会，由开发者打造 —— 演讲、工作坊，以及 GitHub 的未来。",
+  "Learn & Connect":"学习与交流",
+  "Resource center":"资源中心",
+  "Events & webinars":"活动与网络研讨会",
+  "Customer support":"客户支持",
+  "Folders and files":"文件夹和文件",
+  "Last commit message":"最后提交信息",
+  "Last commit date":"最后提交日期",
+  "Security and quality":"安全与质量",
+  "Repository navigation":"仓库导航",
+  "Report repository":"举报仓库",
+  "Footer navigation":"页脚导航",
+  "Contact":"联系",
+  "Skip to content":"跳至内容",
+  "Repository files navigation":"仓库文件导航",
+  "© 2026 GitHub, Inc.":"© 2026 GitHub, Inc.",
+  "📄 License":"📄 许可证",
+  "Activity":"活动",
   "Open with GitHub Desktop":"用 GitHub Desktop 打开",
 };
 const __ARIA__ = {
@@ -4310,6 +4343,16 @@ if (__settings.enabled) {
     settings: __settings,
     onChange: function (s) { Object.assign(__settings, s); },
   });
+
+  // 周期性轻量重扫：捕获 observer 漏掉的节点（React 在已访问元素内改文本但不触发后续变更）
+  // 30 秒内每 3 秒一次，之后停止（代价 ~25ms/次，远低于旧插件每次变更全量遍历）
+  let __rescans = 0;
+  const __rescanTimer = setInterval(function () {
+    __rescans++;
+    if (__rescans > 10) { clearInterval(__rescanTimer); return; }
+    __engine.process([document.body]);
+    if (__settings.translateTime) translateAllRelativeTimes(document);
+  }, 3000);
 
   __applyInitial();
   __observe();
